@@ -12,7 +12,9 @@ export const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
  * Throws on network failure / non-2xx so callers can show their
  * clearly-labelled client-side template fallback instead.
  */
-export async function postAi(path, payload, timeoutMs = 45000) {
+// The free-tier backend sleeps when idle and can take ~50s+ to wake,
+// so wait long enough for wake-up plus AI generation on the first call.
+export async function postAi(path, payload, timeoutMs = 90000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -35,6 +37,24 @@ export async function postAi(path, payload, timeoutMs = 45000) {
     return await response.json();
   } finally {
     clearTimeout(timer);
+  }
+}
+
+let wakeStarted = false;
+
+/**
+ * Fire-and-forget ping so the sleeping free-tier backend starts
+ * waking up while the user is still browsing. Runs once per page
+ * load; errors are ignored (real calls still handle failure with
+ * the labelled template fallback).
+ */
+export function wakeBackend() {
+  if (wakeStarted) return;
+  wakeStarted = true;
+  try {
+    fetch(`${API_URL}/ai/status`).catch(() => {});
+  } catch {
+    // Ignore — waking is best-effort only.
   }
 }
 

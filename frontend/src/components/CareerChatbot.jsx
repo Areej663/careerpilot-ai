@@ -163,6 +163,10 @@ function CareerChatbot() {
                   <span className="typing-dot"></span>
                   <span className="typing-dot"></span>
                   <span className="typing-dot"></span>
+                  <span style={{ fontSize: "12px", marginLeft: "6px" }}>
+                    Thinking… the first reply can take up to a minute
+                    while the server wakes up.
+                  </span>
                 </div>
               </div>
             )}
