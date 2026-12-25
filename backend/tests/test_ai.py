@@ -101,7 +101,7 @@ def test_ai_source_when_provider_succeeds_gemini():
         )
     body = r.json()
     assert body["source"] == "ai"
-    assert body["model"] == "gemini-2.5-flash"
+    assert body["model"] == "gemini-3.5-flash-lite"
     assert body["score"] == 82
     # Key sent via header, never in URL.
     url, headers = mocked.call_args[0][0], mocked.call_args[0][1]

@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     # "openai" (any OpenAI-compatible chat-completions API).
     LLM_PROVIDER: str = "gemini"
     LLM_API_KEY: str = ""
-    # Empty = provider default (gemini-2.5-flash / gpt-4o-mini).
+    # Empty = provider default (gemini-3.5-flash-lite / gpt-4o-mini).
     LLM_MODEL: str = ""
     # OpenAI-compatible base URL override (ignored for Gemini).
     LLM_BASE_URL: str = ""
@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     def llm_model(self) -> str:
         if self.LLM_MODEL.strip():
             return self.LLM_MODEL.strip()
-        return "gpt-4o-mini" if self.llm_provider == "openai" else "gemini-2.5-flash"
+        return "gpt-4o-mini" if self.llm_provider == "openai" else "gemini-3.5-flash-lite"
 
     @property
     def ai_configured(self) -> bool:

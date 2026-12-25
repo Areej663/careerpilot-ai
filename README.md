@@ -124,7 +124,7 @@ Backend (`backend/.env`, see `backend/.env.example`):
 | `POPPLER_PATH`, `TESSERACT_CMD` | Optional OCR tool locations |
 | `LLM_PROVIDER` | `gemini` (default) or `openai` (OpenAI-compatible) |
 | `LLM_API_KEY` | Server-side only. Empty = labelled template fallbacks |
-| `LLM_MODEL` | Empty = `gemini-2.5-flash` / `gpt-4o-mini` |
+| `LLM_MODEL` | Empty = `gemini-3.5-flash-lite` / `gpt-4o-mini` |
 | `LLM_BASE_URL` | OpenAI-compatible base URL override |
 | `AI_RATE_LIMIT_PER_HOUR` | Per-IP cap on `/ai/*` (default 20) |
 
