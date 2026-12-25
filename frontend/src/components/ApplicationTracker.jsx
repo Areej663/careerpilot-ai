@@ -5,7 +5,7 @@ const LOCAL_JOB_FEED = [
     id: "feed-1",
     company: "Systems Ltd",
     role: "Senior React / Full-Stack Engineer",
-    source: "Rozee.pk",
+    source: "Sample listing",
     location: "Lahore / Karachi (Hybrid)",
     salary: "PKR 250,000 - 400,000 / mo",
     skills: ["React", "TypeScript", "Node.js"],
@@ -14,7 +14,7 @@ const LOCAL_JOB_FEED = [
     id: "feed-2",
     company: "TPS Worldwide",
     role: "FastAPI / Python Backend Engineer",
-    source: "LinkedIn Pakistan",
+    source: "Sample listing",
     location: "Karachi (Onsite)",
     salary: "PKR 200,000 - 350,000 / mo",
     skills: ["Python", "FastAPI", "PostgreSQL"],
@@ -23,42 +23,28 @@ const LOCAL_JOB_FEED = [
     id: "feed-3",
     company: "Turing (US Startup)",
     role: "Remote AI Software Engineer",
-    source: "LinkedIn Remote",
+    source: "Sample listing",
     location: "100% Remote (Pakistan / Global)",
     salary: "$2,500 - $4,500 / mo",
     skills: ["React", "Python", "NLP", "Docker"],
   },
 ];
 
-const INITIAL_APPLICATIONS = [
-  {
-    id: "app-1",
-    company: "Google",
-    role: "Senior AI Engineer",
-    status: "Interviewing",
-    salary: "$160,000 - $190,000",
-    date: "2026-08-15",
-    location: "Remote / Mountain View",
-    notes: "Technical Round 2 scheduled for next Tuesday.",
-  },
-  {
-    id: "app-2",
-    company: "Systems Ltd",
-    role: "Full Stack Developer",
-    status: "Applied",
-    salary: "PKR 300,000 / mo",
-    date: "2026-08-18",
-    location: "Hybrid / Lahore",
-    notes: "Applied via referral link.",
-  },
-];
+const INITIAL_APPLICATIONS = [];
+const SEEDED_DEMO_IDS = ["app-1", "app-2"];
 
 const COLUMNS = ["Wishlist", "Applied", "Interviewing", "Offered", "Rejected"];
 
 function ApplicationTracker({ onShowToast, onNavigateToMatcher }) {
   const [applications, setApplications] = useState(() => {
-    const saved = localStorage.getItem("cp_applications");
-    return saved ? JSON.parse(saved) : INITIAL_APPLICATIONS;
+    try {
+      const saved = JSON.parse(localStorage.getItem("cp_applications") || "[]");
+      return Array.isArray(saved)
+        ? saved.filter((a) => !SEEDED_DEMO_IDS.includes(a.id))
+        : INITIAL_APPLICATIONS;
+    } catch {
+      return INITIAL_APPLICATIONS;
+    }
   });
 
   const [viewMode, setViewMode] = useState("kanban"); // "kanban", "table", "jobs"
@@ -115,7 +101,7 @@ function ApplicationTracker({ onShowToast, onNavigateToMatcher }) {
       salary: job.salary,
       location: job.location,
       date: new Date().toISOString().split("T")[0],
-      notes: `Imported from ${job.source} Job Board Feed.`,
+      notes: "Added from the sample listings in CareerPilot AI. Verify the real posting before applying.",
     };
 
     setApplications([newApp, ...applications]);
@@ -166,7 +152,7 @@ function ApplicationTracker({ onShowToast, onNavigateToMatcher }) {
           </div>
           <h2>Job Application Tracker</h2>
           <p>
-            Track your job hunt progress, manage interview stages, and pull live job listings from Rozee.pk & LinkedIn.
+            Track your job hunt progress, manage interview stages, and explore clearly labelled sample listings (a live jobs feed is on the roadmap).
           </p>
         </div>
 
@@ -191,7 +177,7 @@ function ApplicationTracker({ onShowToast, onNavigateToMatcher }) {
               className={`toggle-btn ${viewMode === "jobs" ? "active" : ""}`}
               onClick={() => setViewMode("jobs")}
             >
-              🇵🇰 Local Jobs Feed
+              🇵🇰 Sample Jobs
             </button>
           </div>
 
@@ -232,7 +218,7 @@ function ApplicationTracker({ onShowToast, onNavigateToMatcher }) {
       {/* Local Jobs Feed Mode */}
       {viewMode === "jobs" && (
         <div className="job-feed-section" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          <div className="hero-badge small">LIVE REGIONAL TECH LISTINGS</div>
+          <div className="hero-badge small">SAMPLE LISTINGS — EXAMPLE DATA, NOT LIVE JOBS</div>
           <div className="alt-roles-grid">
             {LOCAL_JOB_FEED.map((job) => (
               <div className="alt-role-card" key={job.id} style={{ padding: "24px" }}>

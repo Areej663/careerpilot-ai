@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { postAi, sourceLabel } from "../utils/api";
 
 function CoverLetterGenerator({ onShowToast }) {
   const [jobTitle, setJobTitle] = useState("");
@@ -7,22 +8,16 @@ function CoverLetterGenerator({ onShowToast }) {
   const [userSkills, setUserSkills] = useState("");
   const [tone, setTone] = useState("Professional");
   const [generatedLetter, setGeneratedLetter] = useState("");
+  const [resultSource, setResultSource] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const handleGenerate = () => {
-    if (!jobTitle.trim() || !companyName.trim()) {
-      onShowToast("Please enter the Job Title and Company Name.", "error");
-      return;
-    }
-
-    setIsGenerating(true);
-    setGeneratedLetter("");
-
-    setTimeout(() => {
+  // Client-side template, used only if the backend is unreachable.
+  // Always labelled as a template draft, never as AI output.
+  const buildTemplateLetter = () => {
       const skillsArray = userSkills.trim()
         ? userSkills.split(",").map((s) => s.trim())
-        : ["Full-Stack Development", "Problem Solving", "Modern Software Architecture"];
+        : ["problem solving", "teamwork", "continuous learning"];
 
       const dateStr = new Date().toLocaleDateString("en-US", {
         month: "long",
@@ -41,11 +36,11 @@ Dear Hiring Team at ${companyName},
 
 I am writing to express my strong enthusiasm for the ${jobTitle} position at ${companyName}. With a solid foundation in ${skillsArray.slice(0, 3).join(", ")}, I am confident in my ability to make an immediate, impactful contribution to your engineering and product goals.
 
-Throughout my career, I have focused on building scalable, clean, and user-centric software solutions. What excites me most about ${companyName} is your commitment to innovation and delivering exceptional value. My background aligns closely with your key requirements:
+Through my studies and project work, I have focused on building clean, user-centric software solutions. What excites me most about ${companyName} is the opportunity to learn from a real team and contribute to meaningful products. My background aligns with your key requirements:
 
-• Core Expertise: Hands-on experience delivering projects using ${skillsArray.join(", ")}.
-• Problem Solving: Proven ability to translate complex requirements into robust, high-performance software.
-• Collaboration: Strong track record of working in agile, collaborative team environments to deliver high-quality products on schedule.
+• Core Skills: Hands-on project experience using ${skillsArray.join(", ")}.
+• Problem Solving: I break requirements into small steps and test as I build.
+• Collaboration: I am comfortable working in a team, using Git/GitHub and documenting my work.
 
 ${
   jobDetails.trim()
@@ -57,14 +52,45 @@ Thank you for your time and consideration. I would welcome the opportunity to di
 
 Sincerely,
 
-Areej Fatima
-Software Engineer & AI Solutions Architect
-areejnaeem910@gmail.com | github.com/Areej663`;
+[Your Name]
+[Your Title]
+your.email@example.com | github.com/your-username`;
 
-      setGeneratedLetter(letterText);
+      return letterText;
+  };
+
+  const handleGenerate = async () => {
+    if (!jobTitle.trim() || !companyName.trim()) {
+      onShowToast("Please enter the Job Title and Company Name.", "error");
+      return;
+    }
+    setIsGenerating(true);
+    setGeneratedLetter("");
+    setResultSource(null);
+    try {
+      const data = await postAi("/ai/cover-letter", {
+        job_title: jobTitle.trim(),
+        company_name: companyName.trim(),
+        skills: userSkills.trim(),
+        job_details: jobDetails.trim(),
+        tone,
+      });
+      setGeneratedLetter(data.result);
+      setResultSource({ source: data.source, model: data.model });
+      onShowToast(
+        data.source === "ai"
+          ? "AI cover letter generated!"
+          : "Template draft generated (AI not configured on server).",
+        "success"
+      );
+    } catch {
+      // Backend unreachable — honest client-side template fallback.
+      setGeneratedLetter(buildTemplateLetter());
+      setResultSource({ source: "client-fallback", model: null });
+      onShowToast("Backend unreachable — showing a template draft.", "info");
+    } finally {
       setIsGenerating(false);
-      onShowToast("Cover Letter generated successfully!", "success");
-    }, 1200);
+    }
   };
 
   const handleCopy = async () => {
@@ -87,11 +113,11 @@ areejnaeem910@gmail.com | github.com/Areej663`;
     <div className="cover-letter-container">
       <div className="cover-letter-header">
         <div className="hero-badge small">
-          <span className="badge-sparkle">📝</span> AI DOCUMENT SUITE
+          <span className="badge-sparkle">📝</span> DOCUMENT SUITE
         </div>
-        <h2>AI Cover Letter Generator</h2>
+        <h2>Cover Letter Generator</h2>
         <p>
-          Generate a tailored, high-converting cover letter customized for any target position in seconds.
+          Generate a cover letter draft for a target position. When the AI backend is configured it is AI-written; otherwise you get a clearly labelled template draft. Always personalise before sending.
         </p>
       </div>
 
@@ -191,6 +217,11 @@ areejnaeem910@gmail.com | github.com/Areej663`;
             )}
           </div>
 
+          {generatedLetter && resultSource && (
+            <span className="ai-source-label">
+              {sourceLabel(resultSource.source, resultSource.model)}
+            </span>
+          )}
           {generatedLetter ? (
             <div className="letter-paper">
               <pre className="letter-text">{generatedLetter}</pre>

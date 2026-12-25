@@ -2671,7 +2671,7 @@ html, body {
 }
 
 /* =========================================================
-   24/7 AI CAREER CHATBOT WIDGET
+   CAREER CHAT WIDGET
 ========================================================= */
 
 .chatbot-widget-container {
@@ -2819,7 +2819,8 @@ html, body {
   padding: 8px 12px;
   display: flex;
   gap: 6px;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  overflow: visible;
   border-top: 1px solid var(--border-light);
   background: var(--bg-primary);
 }
@@ -2831,7 +2832,9 @@ html, body {
   border-radius: var(--radius-pill);
   font-size: 10.5px;
   color: var(--text-muted);
-  white-space: nowrap;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.35;
 }
 
 .prompt-chip:hover {
@@ -3872,6 +3875,8 @@ html, body {
 .nav-dropdown-wrapper {
   position: relative;
   display: inline-block;
+  padding-bottom: 8px;
+  margin-bottom: -8px;
 }
 
 .dropdown-caret {
@@ -3887,9 +3892,9 @@ html, body {
 
 .nav-dropdown-menu {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 2px);
   left: 0;
-  margin-top: 6px;
+  margin-top: 0;
   background: var(--bg-surface);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
@@ -4074,4 +4079,21 @@ html, body {
   .action-card-v2 {
     padding: 16px !important;
   }
+}
+/* Phase 2: honest AI-vs-template source label */
+.ai-source-label {
+  display: inline-block;
+  margin: 8px 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent-light, rgba(99, 102, 241, 0.12));
+  color: var(--accent-primary, #6366f1);
+  font-size: 12px;
+  font-weight: 700;
+}
+.chat-source-label {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  opacity: 0.75;
 }

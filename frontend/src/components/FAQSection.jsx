@@ -4,7 +4,7 @@ const FAQ_ITEMS = [
   {
     question: "How does CareerPilot AI calculate the Match Score?",
     answer:
-      "CareerPilot AI utilizes Natural Language Processing (NLP) techniques to parse uploaded PDF resumes and job descriptions. It extracts technical skills, tools, and qualifications, then calculates a weighted compatibility score based on matched versus required skill sets."
+      "CareerPilot extracts text from the uploaded resume and job description, looks for known technical skills in both, and calculates a keyword-based match score from the skills that overlap. It is an estimate to guide revision, not a guarantee of shortlisting."
   },
   {
     question: "Which file formats are supported for upload?",
@@ -14,7 +14,7 @@ const FAQ_ITEMS = [
   {
     question: "Is my resume data stored or shared with third parties?",
     answer:
-      "No. Uploaded files are processed strictly for real-time skill extraction and comparison. Your data is not sold or shared with any recruiters or third-party platforms."
+      "Files are sent to the configured CareerPilot backend only for text extraction and comparison, and your application tracker is stored in your own browser. Avoid uploading documents with sensitive personal information you are not comfortable processing."
   },
   {
     question: "How can I improve my low match score?",

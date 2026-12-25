@@ -1,8 +1,16 @@
 function Dashboard({ onNavigateTab }) {
-  const applications = JSON.parse(localStorage.getItem("cp_applications") || "[]");
-  const totalApps = applications.length || 4;
-  const interviewing = applications.filter((a) => a.status === "Interviewing").length || 1;
-  const offers = applications.filter((a) => a.status === "Offered").length || 1;
+  const applications = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("cp_applications") || "[]");
+      // Drop the two seeded demo rows shipped in older builds.
+      return Array.isArray(saved) ? saved.filter((a) => !["app-1", "app-2"].includes(a.id)) : [];
+    } catch {
+      return [];
+    }
+  })();
+  const totalApps = applications.length;
+  const interviewing = applications.filter((a) => a.status === "Interviewing").length;
+  const offers = applications.filter((a) => a.status === "Offered").length;
 
   return (
     <div className="dashboard-container">
@@ -10,22 +18,22 @@ function Dashboard({ onNavigateTab }) {
       <div className="dashboard-hero">
         <div className="dash-hero-content">
           <div className="hero-badge small">
-            <span className="badge-sparkle">👋</span> WELCOME BACK, AREEJ
+            <span className="badge-sparkle">👋</span> WELCOME TO CAREERPILOT AI
           </div>
           <h2>Your Personal Career Command Center</h2>
           <p>
-            Track your job application pipeline, optimize resume match scores, generate cover letters, and consult 24/7 AI career intelligence.
+            Track your job applications, check how your resume matches a job description, and prepare cover letters and interviews. Your tracker data stays in this browser.
           </p>
         </div>
 
         <div className="dash-hero-quick-actions">
           <button className="dash-action-btn primary" onClick={() => onNavigateTab("matcher")}>
             <div>⚡ Run AI Resume Matcher</div>
-            <span className="dash-btn-sub">Instant ATS score in 30s</span>
+            <span className="dash-btn-sub">Keyword match score and skill gaps</span>
           </button>
           <button className="dash-action-btn secondary" onClick={() => onNavigateTab("cover-letter")}>
             <div>📝 Create Cover Letter</div>
-            <span className="dash-btn-sub">JD matched cover letter in 10s</span>
+            <span className="dash-btn-sub">Template-based draft you can edit</span>
           </button>
           <button className="dash-action-btn secondary" onClick={() => onNavigateTab("tracker")}>
             <div>📌 Job Application Tracker</div>
@@ -39,10 +47,10 @@ function Dashboard({ onNavigateTab }) {
         <div className="dash-metric-card">
           <div className="metric-header">
             <span className="metric-icon-box indigo">🎯</span>
-            <span className="metric-trend positive">+12%</span>
+            <span className="metric-trend positive">Start here</span>
           </div>
-          <span className="dash-metric-num">78%</span>
-          <span className="dash-metric-label">Average Match Score</span>
+          <span className="dash-metric-num">—</span>
+          <span className="dash-metric-label">Match Score (run the matcher first)</span>
         </div>
 
         <div className="dash-metric-card">
@@ -57,7 +65,7 @@ function Dashboard({ onNavigateTab }) {
         <div className="dash-metric-card">
           <div className="metric-header">
             <span className="metric-icon-box amber">⚡</span>
-            <span className="metric-trend positive">High Demand</span>
+            <span className="metric-trend positive">From your tracker</span>
           </div>
           <span className="dash-metric-num">{interviewing}</span>
           <span className="dash-metric-label">Active Interviews</span>
@@ -66,7 +74,7 @@ function Dashboard({ onNavigateTab }) {
         <div className="dash-metric-card">
           <div className="metric-header">
             <span className="metric-icon-box purple">🏆</span>
-            <span className="metric-trend positive">Offer Stage</span>
+            <span className="metric-trend positive">From your tracker</span>
           </div>
           <span className="dash-metric-num">{offers}</span>
           <span className="dash-metric-label">Job Offers Received</span>
@@ -121,7 +129,7 @@ function Dashboard({ onNavigateTab }) {
         {/* Skill Gap Priority Summary */}
         <div className="dash-card">
           <div className="dash-card-header">
-            <h3>Skill Gap Priority Radar</h3>
+            <h3>Starter Skill Suggestions</h3>
             <button className="dash-link-btn" onClick={() => onNavigateTab("matcher")}>
               Analyze Resume →
             </button>
@@ -133,7 +141,7 @@ function Dashboard({ onNavigateTab }) {
                 <strong>TypeScript</strong>
                 <span className="priority-tag priority-high">High Priority</span>
               </div>
-              <p>Found in 85% of target AI / Full-Stack job listings.</p>
+              <p>A common requirement in many web and AI job descriptions — check the roles you target.</p>
             </div>
 
             <div className="radar-item">
@@ -155,78 +163,26 @@ function Dashboard({ onNavigateTab }) {
         </div>
       </div>
 
-      {/* Placement Prediction & Skills Improved Row */}
+      {/* Honest getting-started guidance (no invented predictions) */}
       <div className="dash-content-grid" style={{ marginTop: "24px" }}>
-        {/* Placement Prediction Analytics */}
-        <div className="dash-card" style={{ border: "1px solid rgba(99, 102, 241, 0.3)", background: "linear-gradient(135deg, rgba(30, 27, 75, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%)" }}>
-          <div className="dash-card-header">
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <span style={{ fontSize: "20px" }}>📊</span>
-              <div>
-                <h3 style={{ margin: 0, fontSize: "16px" }}>Placement Prediction Analytics</h3>
-                <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>AI predictive model based on current resume & skill index</span>
-              </div>
-            </div>
-            <span className="priority-tag priority-high" style={{ padding: "4px 10px", fontSize: "11px" }}>High Match Probability</span>
-          </div>
-
-          <div style={{ marginTop: "16px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "8px" }}>
-              <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-main)" }}>Estimated Selection Rate for Target Roles</span>
-              <span style={{ fontSize: "24px", fontWeight: "800", color: "#818cf8" }}>82%</span>
-            </div>
-
-            {/* Gauge progress bar */}
-            <div style={{ width: "100%", height: "10px", background: "rgba(255, 255, 255, 0.1)", borderRadius: "10px", overflow: "hidden", marginBottom: "16px" }}>
-              <div style={{ width: "82%", height: "100%", background: "linear-gradient(90deg, #6366f1 0%, #10b981 100%)", borderRadius: "10px", transition: "width 1s ease-in-out" }}></div>
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "12px", paddingTop: "12px", borderTop: "1px solid rgba(255, 255, 255, 0.08)" }}>
-              <div style={{ background: "rgba(255, 255, 255, 0.03)", padding: "10px 12px", borderRadius: "8px" }}>
-                <span style={{ fontSize: "11px", color: "var(--text-muted)", display: "block" }}>Interview Callback Rate</span>
-                <strong style={{ fontSize: "14px", color: "#34d399" }}>3.4x Average</strong>
-              </div>
-              <div style={{ background: "rgba(255, 255, 255, 0.03)", padding: "10px 12px", borderRadius: "8px" }}>
-                <span style={{ fontSize: "11px", color: "var(--text-muted)", display: "block" }}>ATS Keyword Match</span>
-                <strong style={{ fontSize: "14px", color: "#60a5fa" }}>88% Optimized</strong>
-              </div>
-              <div style={{ background: "rgba(255, 255, 255, 0.03)", padding: "10px 12px", borderRadius: "8px" }}>
-                <span style={{ fontSize: "11px", color: "var(--text-muted)", display: "block" }}>Recommended Focus</span>
-                <strong style={{ fontSize: "14px", color: "#fbbf24" }}>System Architecture</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Weekly Skills & Readiness Velocity */}
         <div className="dash-card">
-          <div className="dash-card-header">
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <span style={{ fontSize: "20px" }}>⚡</span>
-              <div>
-                <h3 style={{ margin: 0, fontSize: "16px" }}>Learning Velocity</h3>
-                <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>Weekly progress tracking</span>
-              </div>
-            </div>
-          </div>
-
-          <div style={{ marginTop: "16px", display: "flex", flexDirection: "column", gap: "14px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(16, 185, 129, 0.08)", border: "1px solid rgba(16, 185, 129, 0.2)", padding: "12px", borderRadius: "10px" }}>
-              <div>
-                <strong style={{ fontSize: "14px", color: "#34d399", display: "block" }}>+4 Skills Improved This Week</strong>
-                <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>React Hooks, Web Speech API, Docker, FastAPI</span>
-              </div>
-              <span style={{ fontSize: "20px" }}>📈</span>
-            </div>
-
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(99, 102, 241, 0.08)", border: "1px solid rgba(99, 102, 241, 0.2)", padding: "12px", borderRadius: "10px" }}>
-              <div>
-                <strong style={{ fontSize: "14px", color: "#818cf8", display: "block" }}>Mock Interviews Completed</strong>
-                <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>2 voice simulations (Avg. Score: 85%)</span>
-              </div>
-              <span style={{ fontSize: "20px" }}>🎙️</span>
-            </div>
-          </div>
+          <div className="dash-card-header"><h3>Getting Started</h3></div>
+          <p style={{ fontSize: "13px", color: "var(--text-muted)", lineHeight: 1.7 }}>
+            1. Run the Resume Matcher against a real job description.<br />
+            2. Add the jobs you apply to in the tracker — the counts above come only from your own entries.<br />
+            3. Use the cover letter and mock interview tools to prepare, then edit everything in your own words.
+          </p>
+          <p style={{ fontSize: "12px", color: "var(--text-muted)" }}>
+            Scores in this app are keyword-based estimates to guide revision, not a prediction of selection.
+          </p>
+        </div>
+        <div className="dash-card">
+          <div className="dash-card-header"><h3>Your Progress So Far</h3></div>
+          <p style={{ fontSize: "13px", color: "var(--text-muted)", lineHeight: 1.7 }}>
+            {totalApps === 0
+              ? "No applications tracked yet. Add your first application to see your pipeline here."
+              : `You are tracking ${totalApps} application${totalApps === 1 ? "" : "s"}, with ${interviewing} at interview stage and ${offers} offer${offers === 1 ? "" : "s"}.`}
+          </p>
         </div>
       </div>
     </div>

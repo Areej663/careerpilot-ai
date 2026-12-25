@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from "react";
+import { postAi, sourceLabel } from "../utils/api";
 
 const INITIAL_MESSAGES = [
   {
     id: "msg-1",
     sender: "bot",
-    text: "Hello! I am your 24/7 AI Career Assistant. Ask me anything about resume optimization, interview prep, cover letters, or career growth strategies!",
+    text: "Hello! I am CareerPilot\u2019s career guide. Ask me about resumes, ATS keywords, cover letters, or interview prep. When the AI backend is configured my answers are AI-generated; otherwise I use prepared guidance and label it clearly.",
   },
 ];
 
@@ -29,50 +30,77 @@ function CareerChatbot() {
     }
   }, [messages, isOpen]);
 
-  const handleSend = (textToSend) => {
+  // Prepared answers, used only if the backend is unreachable.
+  // Always labelled as template guidance, never as AI output.
+  const preparedAnswer = (query) => {
+
+    let botResponse = "That's a great question! ";
+    const qLower = query.toLowerCase();
+
+    if (qLower.includes("match score") || qLower.includes("score")) {
+      botResponse +=
+        "To boost your match score above 80%:\n1. Quantify achievements (e.g. 'Improved speed by 35%').\n2. Include exact keywords from the job description in your Skills & Experience sections.\n3. Ensure your resume format is standard PDF without tables or embedded graphics.";
+    } else if (qLower.includes("interview") || qLower.includes("questions")) {
+      botResponse +=
+        "Top Interview Preparation Tips:\n1. Prepare STAR format stories (Situation, Task, Action, Result) for behavioral questions.\n2. Be ready to explain system architecture decisions (FastAPI vs Flask, React state management).\n3. Practice technical problem solving out loud.";
+    } else if (qLower.includes("ats") || qLower.includes("filters")) {
+      botResponse +=
+        "To beat ATS filters:\n1. Use standard section headers ('Work Experience', 'Technical Skills', 'Education').\n2. Match job description terminology (e.g. use 'React.js' if specified).\n3. Avoid putting critical skills inside header/footer text frames.";
+    } else if (qLower.includes("remote") || qLower.includes("skills")) {
+      botResponse +=
+        "For Remote Roles, highlight:\n1. Self-management and asynchronous communication skills.\n2. Version control (GitHub, PR reviews, CI/CD).\n3. Documentation hygiene (READMEs, Swagger API docs).";
+    } else {
+      botResponse +=
+        "CareerPilot AI recommends tailoring your resume for every application. Use our 'AI Resume Matcher' tab to isolate missing skill gaps and generate a customized Cover Letter!";
+    }
+
+    return botResponse;
+  };
+
+  const handleSend = async (textToSend) => {
     const query = textToSend || input.trim();
-    if (!query) return;
+    if (!query || isTyping) return;
 
     const userMsg = {
       id: `user-${Date.now()}`,
       sender: "user",
       text: query,
     };
+    const history = messages
+      .filter((m) => m.id !== "msg-1")
+      .slice(-6)
+      .map((m) => ({ role: m.sender === "user" ? "user" : "assistant", text: m.text }));
 
     setMessages((prev) => [...prev, userMsg]);
     if (!textToSend) setInput("");
     setIsTyping(true);
 
-    setTimeout(() => {
-      let botResponse = "That's a great question! ";
-      const qLower = query.toLowerCase();
-
-      if (qLower.includes("match score") || qLower.includes("score")) {
-        botResponse +=
-          "To boost your match score above 80%:\n1. Quantify achievements (e.g. 'Improved speed by 35%').\n2. Include exact keywords from the job description in your Skills & Experience sections.\n3. Ensure your resume format is standard PDF without tables or embedded graphics.";
-      } else if (qLower.includes("interview") || qLower.includes("questions")) {
-        botResponse +=
-          "Top Interview Preparation Tips:\n1. Prepare STAR format stories (Situation, Task, Action, Result) for behavioral questions.\n2. Be ready to explain system architecture decisions (FastAPI vs Flask, React state management).\n3. Practice technical problem solving out loud.";
-      } else if (qLower.includes("ats") || qLower.includes("filters")) {
-        botResponse +=
-          "To beat ATS filters:\n1. Use standard section headers ('Work Experience', 'Technical Skills', 'Education').\n2. Match job description terminology (e.g. use 'React.js' if specified).\n3. Avoid putting critical skills inside header/footer text frames.";
-      } else if (qLower.includes("remote") || qLower.includes("skills")) {
-        botResponse +=
-          "For Remote Roles, highlight:\n1. Self-management and asynchronous communication skills.\n2. Version control (GitHub, PR reviews, CI/CD).\n3. Documentation hygiene (READMEs, Swagger API docs).";
-      } else {
-        botResponse +=
-          "CareerPilot AI recommends tailoring your resume for every application. Use our 'AI Resume Matcher' tab to isolate missing skill gaps and generate a customized Cover Letter!";
-      }
-
-      const botMsg = {
-        id: `bot-${Date.now()}`,
-        sender: "bot",
-        text: botResponse,
-      };
-
-      setMessages((prev) => [...prev, botMsg]);
+    try {
+      const data = await postAi("/ai/chat", { message: query, history });
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `bot-${Date.now()}`,
+          sender: "bot",
+          text: data.result,
+          source: data.source,
+          model: data.model,
+        },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `bot-${Date.now()}`,
+          sender: "bot",
+          text: preparedAnswer(query),
+          source: "client-fallback",
+          model: null,
+        },
+      ]);
+    } finally {
       setIsTyping(false);
-    }, 900);
+    }
   };
 
   return (
@@ -82,7 +110,7 @@ function CareerChatbot() {
         type="button"
         className={`chatbot-toggle-btn ${isOpen ? "active" : ""}`}
         onClick={() => setIsOpen(!isOpen)}
-        title="24/7 AI Career Guidance Chatbot"
+        title="Career guidance assistant"
       >
         {isOpen ? (
           "×"
@@ -101,8 +129,8 @@ function CareerChatbot() {
             <div className="bot-info">
               <div className="bot-avatar">🤖</div>
               <div>
-                <strong>CareerBot AI</strong>
-                <span className="bot-status-text">● Online • 24/7 Assistant</span>
+                <strong>Career Guide</strong>
+                <span className="bot-status-text">● Career advice • AI when configured, labelled template otherwise</span>
               </div>
             </div>
             <button className="chat-close-btn" onClick={() => setIsOpen(false)}>
@@ -119,6 +147,11 @@ function CareerChatbot() {
                 {msg.sender === "bot" && <span className="msg-avatar">🤖</span>}
                 <div className={`chat-bubble ${msg.sender}`}>
                   <p>{msg.text}</p>
+                  {msg.sender === "bot" && msg.source && (
+                    <span className="chat-source-label">
+                      {sourceLabel(msg.source, msg.model)}
+                    </span>
+                  )}
                 </div>
               </div>
             ))}
@@ -163,7 +196,7 @@ function CareerChatbot() {
               type="button"
               className="chat-send-btn"
               onClick={() => handleSend()}
-              disabled={!input.trim()}
+              disabled={!input.trim() || isTyping}
             >
               Send
             </button>

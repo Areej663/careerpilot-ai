@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { postAi, sourceLabel } from "../utils/api";
 
 const COMPANY_QUESTIONS = {
   Google: [
@@ -130,39 +131,64 @@ function MockInterview({ onShowToast }) {
     }
   };
 
-  const handleEvaluate = () => {
+  // Rule-based estimate, used only if the backend is unreachable.
+  // Always labelled as an estimate, never as AI scoring.
+  const ruleBasedEvaluation = () => {
+    const length = userAnswer.trim().length;
+    let score = 45;
+    if (length > 150) score += 15;
+    if (length > 300) score += 15;
+    if (length > 600) score += 10;
+    score = Math.min(85, score);
+    return {
+      score,
+      verdict: "Rule-based estimate (backend unreachable)",
+      feedback:
+        "This score is estimated from answer length and structure only. " +
+        "Structure your answer: direct definition, how it works, an example " +
+        "from your own project, then trade-offs and edge cases.",
+      source: "client-fallback",
+      model: null,
+    };
+  };
+
+  const handleEvaluate = async () => {
     if (!userAnswer.trim()) {
       onShowToast("Please write or speak your answer before submitting.", "error");
       return;
     }
-
     setIsEvaluating(true);
     setEvaluation(null);
-
-    setTimeout(() => {
-      const length = userAnswer.trim().length;
-      let score = 72;
-      if (length > 150) score += 14;
-      if (length > 300) score += 10;
-      score = Math.min(96, score);
-
-      setEvaluation({
-        score: score,
-        verdict: score >= 85 ? "Strong Candidate Answer" : "Good Technical Attempt",
-        feedback: `Your response for ${currentQuestion.company} questions demonstrates strong technical grounding and structured thinking.`,
-        strengths: [
-          "Demonstrated clear domain terminology and structured key points.",
-          "Directly addressed the technical query with problem-solving logic.",
-        ],
-        improvements: [
-          "Elaborate on production scalability trade-offs and edge cases.",
-          `Reference specific ${currentQuestion.company} engineering practices if applicable.`,
-        ],
+    try {
+      const data = await postAi("/ai/interview-feedback", {
+        question: currentQuestion.question,
+        answer: userAnswer.trim(),
+        company: currentQuestion.company,
+        role: currentQuestion.role,
+        level: difficulty,
       });
-
+      setEvaluation({
+        score: typeof data.score === "number" ? data.score : null,
+        verdict:
+          data.source === "ai"
+            ? "AI evaluation"
+            : "Rule-based estimate (AI not configured on server)",
+        feedback: data.result,
+        source: data.source,
+        model: data.model,
+      });
+      onShowToast(
+        data.source === "ai"
+          ? "AI interview evaluation ready!"
+          : "Rule-based evaluation ready (AI not configured).",
+        "success"
+      );
+    } catch {
+      setEvaluation(ruleBasedEvaluation());
+      onShowToast("Backend unreachable — showing a rule-based estimate.", "info");
+    } finally {
       setIsEvaluating(false);
-      onShowToast("AI Interview Evaluation ready!", "success");
-    }, 1100);
+    }
   };
 
   const handleNextQuestion = () => {
@@ -175,11 +201,11 @@ function MockInterview({ onShowToast }) {
     <div className="interview-container">
       <div className="interview-header">
         <div className="hero-badge small">
-          <span className="badge-sparkle">🎙️</span> AI VOICE SIMULATOR
+          <span className="badge-sparkle">🎙️</span> VOICE MOCK INTERVIEW
         </div>
-        <h2>Company-Specific AI Mock Interview</h2>
+        <h2>Company-Specific Mock Interview</h2>
         <p>
-          Practice target technical questions tailored for FAANG (Google, Amazon) and Local Tech Leaders (Systems Ltd, TPS). Speak or type your answer out loud!
+          Practice target technical questions for Google, Amazon and local tech companies (Systems Ltd, TPS). Speak or type your answer. Feedback is AI-generated when the backend AI is configured, otherwise a clearly labelled rule-based estimate.
         </p>
       </div>
 
@@ -276,7 +302,7 @@ function MockInterview({ onShowToast }) {
                     <span className="spinner" /> Evaluating Response...
                   </>
                 ) : (
-                  "Submit Answer for AI Scoring →"
+                  "Submit Answer for Feedback →"
                 )}
               </button>
 
@@ -288,40 +314,25 @@ function MockInterview({ onShowToast }) {
             </div>
           </div>
 
-          {/* AI Evaluation Report */}
+          {/* Evaluation Report */}
           {evaluation && (
             <div className="evaluation-card">
               <div className="eval-header">
                 <div>
-                  <span className="score-label">AI INTERVIEW SCORE</span>
-                  <div className="eval-score-num" style={{ color: evaluation.score >= 80 ? "#10B981" : "#F59E0B" }}>
-                    {evaluation.score}<span className="eval-percent">/100</span>
+                  <span className="score-label">INTERVIEW SCORE</span>
+                  <div className="eval-score-num" style={{ color: (evaluation.score ?? 0) >= 80 ? "#10B981" : "#F59E0B" }}>
+                    {evaluation.score ?? "—"}<span className="eval-percent">/100</span>
                   </div>
                 </div>
                 <span className="eval-badge">{evaluation.verdict}</span>
               </div>
 
-              <p className="eval-feedback">{evaluation.feedback}</p>
-
-              <div className="eval-details-grid">
-                <div className="eval-column positive">
-                  <h5>✓ Key Strengths</h5>
-                  <ul>
-                    {evaluation.strengths.map((s, idx) => (
-                      <li key={idx}>{s}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="eval-column improvements">
-                  <h5>💡 Actionable Improvements</h5>
-                  <ul>
-                    {evaluation.improvements.map((imp, idx) => (
-                      <li key={idx}>{imp}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+              <span className="ai-source-label">
+                {sourceLabel(evaluation.source, evaluation.model)}
+              </span>
+              <pre className="eval-feedback" style={{ whiteSpace: "pre-wrap", fontFamily: "inherit" }}>
+                {evaluation.feedback}
+              </pre>
             </div>
           )}
         </div>

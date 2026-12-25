@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 function Navbar({
   hasResult,
@@ -15,7 +15,7 @@ function Navbar({
   const [showPwaModal, setShowPwaModal] = useState(false);
   const [showProModal, setShowProModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [user, setUser] = useState(null);
+  const [user] = useState(null); // real accounts arrive in Phase 2
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (e) => {
@@ -39,19 +39,24 @@ function Navbar({
     }
   };
 
-  const handleGoogleSignIn = () => {
-    setUser({
-      name: "Areej Fatima",
-      email: "areejnaeem910@gmail.com",
-      avatar: "AF",
-    });
-    setShowAuthModal(false);
-  };
+  // Accounts are not wired up yet (Phase 2). Never fake a signed-in user.
+  const handleGoogleSignIn = () => setShowAuthModal(false);
 
   const [activeDropdown, setActiveDropdown] = useState(null);
 
   const isResumeSuiteActive = ["matcher", "builder", "cover-letter", "assessment"].includes(activeTab);
   const isCareerSuiteActive = ["interview", "tracker"].includes(activeTab);
+
+  const hoverOpenedAt = useRef(0);
+  const openDropdown = (name) => {
+    hoverOpenedAt.current = Date.now();
+    setActiveDropdown(name);
+  };
+  const toggleDropdown = (name) => {
+    // A click right after hover-open should keep the menu open, not close it.
+    if (activeDropdown === name && Date.now() - hoverOpenedAt.current < 400) return;
+    setActiveDropdown(activeDropdown === name ? null : name);
+  };
 
   const handleSelectTab = (tabId) => {
     setActiveDropdown(null);
@@ -72,7 +77,7 @@ function Navbar({
               CareerPilot <span className="brand-ai">AI</span>
             </h1>
             <a
-              href="https://github.com/Areej663"
+              href="https://github.com/Areej663/careerpilot-ai"
               target="_blank"
               rel="noopener noreferrer"
               className="dev-pill"
@@ -101,15 +106,13 @@ function Navbar({
         </button>
 
         {/* Category 2: AI Resume Suite Dropdown */}
-        <div className="nav-dropdown-wrapper" onMouseLeave={() => setActiveDropdown(null)}>
+        <div className="nav-dropdown-wrapper" onMouseEnter={() => openDropdown("resume")} onMouseLeave={() => setActiveDropdown(null)}>
           <button
             type="button"
             className={`nav-tab-item ${isResumeSuiteActive ? "active" : ""}`}
-            onClick={() => {
-              if (activeDropdown === "resume") setActiveDropdown(null);
-              else setActiveDropdown("resume");
-            }}
-            onMouseEnter={() => setActiveDropdown("resume")}
+            aria-haspopup="menu"
+            aria-expanded={activeDropdown === "resume"}
+            onClick={() => toggleDropdown("resume")}
           >
             <span className="tab-icon">⚡</span>
             <span className="tab-label">{lang === "ur" ? "رزومے سوئیٹ" : "AI Resume Suite"}</span>
@@ -151,15 +154,13 @@ function Navbar({
         </div>
 
         {/* Category 3: Interview & Job Hub Dropdown */}
-        <div className="nav-dropdown-wrapper" onMouseLeave={() => setActiveDropdown(null)}>
+        <div className="nav-dropdown-wrapper" onMouseEnter={() => openDropdown("career")} onMouseLeave={() => setActiveDropdown(null)}>
           <button
             type="button"
             className={`nav-tab-item ${isCareerSuiteActive ? "active" : ""}`}
-            onClick={() => {
-              if (activeDropdown === "career") setActiveDropdown(null);
-              else setActiveDropdown("career");
-            }}
-            onMouseEnter={() => setActiveDropdown("career")}
+            aria-haspopup="menu"
+            aria-expanded={activeDropdown === "career"}
+            onClick={() => toggleDropdown("career")}
           >
             <span className="tab-icon">🎙️</span>
             <span className="tab-label">{lang === "ur" ? "انٹرویو و جاب" : "Interview & Jobs"}</span>
@@ -289,7 +290,7 @@ function Navbar({
         <div className="modal-overlay" onClick={() => setShowProModal(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "600px" }}>
             <div className="modal-header">
-              <h3>⚡ Upgrade to CareerPilot Pro</h3>
+              <h3>⚡ CareerPilot Pro — Coming Soon</h3>
               <button className="modal-close" onClick={() => setShowProModal(false)}>×</button>
             </div>
             <div className="form-row" style={{ marginTop: "16px" }}>
@@ -297,27 +298,27 @@ function Navbar({
                 <h4>Free Starter</h4>
                 <div style={{ fontSize: "24px", fontWeight: "800", margin: "8px 0" }}>$0 / mo</div>
                 <ul style={{ fontSize: "12px", color: "var(--text-muted)", lineHeight: "1.8", paddingLeft: "16px" }}>
-                  <li>✓ 3 Full Resume Matches per month</li>
-                  <li>✓ Basic Cover Letter Generator</li>
-                  <li>✓ Standard ATS Templates</li>
+                  <li>✓ Resume–job keyword matching</li>
+                  <li>✓ Cover letter drafts</li>
+                  <li>✓ Resume builder with sample content</li>
                 </ul>
               </div>
 
               <div className="plan-card pro" style={{ padding: "20px", background: "var(--accent-light)", borderRadius: "12px", border: "2px solid var(--accent-primary)" }}>
                 <span className="hero-badge small" style={{ marginBottom: "6px" }}>RECOMMENDED</span>
                 <h4>Pro Ecosystem</h4>
-                <div style={{ fontSize: "24px", fontWeight: "800", color: "var(--accent-primary)", margin: "8px 0" }}>$9 / mo</div>
+                <div style={{ fontSize: "24px", fontWeight: "800", color: "var(--accent-primary)", margin: "8px 0" }}>Not available yet</div>
                 <ul style={{ fontSize: "12px", color: "var(--text-main)", lineHeight: "1.8", paddingLeft: "16px" }}>
-                  <li>✓ Unlimited AI Resume Matches</li>
-                  <li>✓ FAANG & Local Question Banks (Google, Systems Ltd)</li>
-                  <li>✓ 1-Click AI Bullet Point Metrics Rewriter</li>
-                  <li>✓ Priority 24/7 AI Chatbot Assistant</li>
+                  <li>Planned: saved reports with a real account</li>
+                  <li>Planned: larger interview question banks</li>
+                  <li>Planned: AI-assisted resume feedback</li>
+                  <li>Planned: conversational AI career chat</li>
                 </ul>
               </div>
             </div>
             <div className="modal-footer">
               <button className="share-button" onClick={() => setShowProModal(false)}>
-                Unlock Pro Access ($9/mo)
+                Got it — Pro is not available yet
               </button>
             </div>
           </div>
@@ -333,10 +334,10 @@ function Navbar({
               <button className="modal-close" onClick={() => setShowAuthModal(false)}>×</button>
             </div>
             <p style={{ fontSize: "14px", color: "var(--text-muted)", margin: "14px 0 24px" }}>
-              Sign in with 1-click Google account to save your resume reports, track job applications, and sync interview notes across devices.
+              Accounts are not available yet. For now, your application tracker is saved only in this browser. Real sign-in and sync are planned for a later phase.
             </p>
             <button className="analyze-button" onClick={handleGoogleSignIn}>
-              Continue with Google Account →
+              Close
             </button>
           </div>
         </div>

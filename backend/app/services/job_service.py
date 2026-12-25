@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from PIL import Image
@@ -6,10 +7,13 @@ from pypdf import PdfReader
 import pytesseract
 
 
-POPPLER_PATH = r"C:\poppler\poppler-26.02.0\Library\bin"
-TESSERACT_PATH = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+# Optional: set POPPLER_PATH / TESSERACT_CMD in backend/.env if the OCR
+# tools are not on PATH (common on Windows). Empty means "use PATH".
+POPPLER_PATH = os.getenv("POPPLER_PATH") or None
+TESSERACT_CMD = os.getenv("TESSERACT_CMD")
 
-pytesseract.pytesseract.tesseract_cmd = TESSERACT_PATH
+if TESSERACT_CMD:
+    pytesseract.pytesseract.tesseract_cmd = TESSERACT_CMD
 
 
 SUPPORTED_IMAGE_HEADERS = {

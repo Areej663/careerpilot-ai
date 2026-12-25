@@ -20,7 +20,7 @@ function CareerAssessment({ onShowToast, onNavigateTab }) {
           title: "Full-Stack AI Software Engineer",
           matchScore: 94,
           demand: "High Growth",
-          avgSalary: "$125,000 - $160,000",
+          avgSalary: "Varies by city, company, and experience — check current local listings",
           desc: "Develop scalable web applications integrated with AI models, FastAPI microservices, and React frontends.",
         },
         alternateRoles: [
@@ -35,11 +35,11 @@ function CareerAssessment({ onShowToast, onNavigateTab }) {
           },
           {
             phase: "Phase 2: AI & Cloud Integration",
-            items: ["LangChain & OpenAI / Gemini API Integration", "Docker Containerization", "PostgreSQL Database Optimization"],
+            items: ["LLM API integration (e.g. Gemini or OpenAI)", "Docker Containerization", "PostgreSQL Database Optimization"],
           },
           {
             phase: "Phase 3: Portfolio & Job Applications",
-            items: ["Publish 3 Full-Stack AI SaaS projects on GitHub", "Use CareerPilot AI Resume Matcher to optimize ATS applications", "Target Remote & Global Hybrid Software Roles"],
+            items: ["Publish 2-3 finished projects on GitHub with clear READMEs", "Use the CareerPilot Resume Matcher to tailor each application", "Apply for internships and junior roles that match your skills"],
           },
         ],
       });
@@ -53,11 +53,11 @@ function CareerAssessment({ onShowToast, onNavigateTab }) {
     <div className="assessment-container">
       <div className="assessment-header">
         <div className="hero-badge small">
-          <span className="badge-sparkle">🎯</span> AI CAREER EVALUATOR
+          <span className="badge-sparkle">🎯</span> CAREER EVALUATOR
         </div>
-        <h2>AI Career Assessment & Roadmap</h2>
+        <h2>Career Assessment & Roadmap</h2>
         <p>
-          Analyze your education, technical skills, and career preferences to receive personalized role recommendations with match scores.
+          Answer four questions to get an illustrative, rule-based role suggestion and roadmap. Fit scores are guidance only, not a hiring prediction.
         </p>
       </div>
 

@@ -19,7 +19,7 @@ import ResumeBuilder from "./components/ResumeBuilder";
 import { SAMPLE_ANALYSIS_RESULT } from "./utils/demoData";
 import { processClientSideMatch } from "./utils/pdfMatcher";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+import { API_URL } from "./utils/api";
 
 const SKILL_RECOMMENDATIONS = {
   docker: {
@@ -374,8 +374,8 @@ function App() {
         <div className="agent-loading-overlay">
           <div className="agent-loading-card">
             <div className="agent-spinner-ring"></div>
-            <h3>CareerPilot AI Multi-Agent Engine Running</h3>
-            <p>Processing documents with 5 specialized AI agents...</p>
+            <h3>Analyzing Your Documents</h3>
+            <p>Extracting text and comparing skills step by step...</p>
 
             <div className="agent-steps-list">
               <div className="agent-step-item active">
@@ -526,7 +526,7 @@ function App() {
                   </h2>
 
                   <p>
-                    ⚡ AI se 10x Fast Job Prep & ATS Resume Optimization. Upload your resume alongside any target job description for an instant skill gap analysis, match percentage, and actionable career roadmap.
+                    Prepare applications faster with resume–job keyword matching. Upload your resume alongside any target job description for an instant skill gap analysis, match percentage, and actionable career roadmap.
                   </p>
 
                   <div className="hero-metrics">
@@ -568,7 +568,7 @@ function App() {
                 </section>
 
                 <div className="privacy-note-line" style={{ textAlign: "center", margin: "12px 0 20px", fontSize: "12.5px", color: "var(--color-success)", fontWeight: "700" }}>
-                  🔒 100% Private - We don't store your data
+                  🔒 Your tracker data stays in this browser. Resume files are sent only to the configured CareerPilot backend for analysis.
                 </div>
 
                 <div className="action-button-group">
@@ -640,38 +640,38 @@ function App() {
                     <div className="feature-step">02</div>
                     <div className="feature-icon">🧠</div>
                     <h4>AI Extraction</h4>
-                    <p>Natural Language Processing isolates required skills.</p>
+                    <p>Skill extraction finds known technical skills in both documents.</p>
                   </div>
 
                   <div className="feature-card">
                     <div className="feature-step">03</div>
                     <div className="feature-icon">🚀</div>
                     <h4>Bridge Skill Gaps</h4>
-                    <p>Get prioritized recommendations to beat ATS filters.</p>
+                    <p>Get prioritized, honest recommendations to close skill gaps.</p>
                   </div>
                 </section>
 
                 <section className="testimonials-section" style={{ margin: "40px 0", textAlign: "center" }}>
-                  <div className="hero-badge small">SUCCESS STORIES</div>
+                  <div className="hero-badge small">EXAMPLE USE CASES</div>
                   <h3 style={{ fontFamily: "var(--font-heading)", fontSize: "24px", color: "var(--text-main)", margin: "8px 0 20px" }}>
-                    What Candidates Say
+                    How People Can Use CareerPilot
                   </h3>
 
                   <div className="alt-roles-grid">
                     <div className="alt-role-card" style={{ padding: "24px", textAlign: "left" }}>
                       <p style={{ fontSize: "13.5px", fontStyle: "italic", lineHeight: "1.6", color: "var(--text-main)", marginBottom: "14px" }}>
-                        "CareerPilot AI helped me identify missing Docker and FastAPI skills. My ATS match score jumped from 48% to 86%, and I landed my Associate Developer role at Systems Ltd!"
+                        "Example: a candidate uploads a resume and a job description, sees Docker and FastAPI listed as missing skills, and revises the resume before applying."
                       </p>
-                      <strong style={{ color: "var(--accent-primary)", fontSize: "14px" }}>— Usama K.</strong>
-                      <span className="alt-demand" style={{ display: "block", marginTop: "2px" }}>Software Developer, Systems Ltd</span>
+                      <strong style={{ color: "var(--accent-primary)", fontSize: "14px" }}>— Illustrative example</strong>
+                      <span className="alt-demand" style={{ display: "block", marginTop: "2px" }}>Not a real testimonial</span>
                     </div>
 
                     <div className="alt-role-card" style={{ padding: "24px", textAlign: "left" }}>
                       <p style={{ fontSize: "13.5px", fontStyle: "italic", lineHeight: "1.6", color: "var(--text-main)", marginBottom: "14px" }}>
-                        "The AI Cover Letter & 1-Click Resume Bullet Metric Rewriter saved me hours of manual editing. Passed the initial recruiter screening on my first attempt!"
+                        "Example: a candidate generates a cover letter draft, then personalises it with their own project experience before sending it."
                       </p>
-                      <strong style={{ color: "var(--accent-primary)", fontSize: "14px" }}>— Fatima R.</strong>
-                      <span className="alt-demand" style={{ display: "block", marginTop: "2px" }}>Full-Stack Engineer</span>
+                      <strong style={{ color: "var(--accent-primary)", fontSize: "14px" }}>— Illustrative example</strong>
+                      <span className="alt-demand" style={{ display: "block", marginTop: "2px" }}>Not a real testimonial</span>
                     </div>
                   </div>
                 </section>
@@ -814,7 +814,7 @@ function App() {
                     <line x1="12" y1="16" x2="12" y2="12"></line>
                     <line x1="12" y1="8" x2="12.01" y2="8"></line>
                   </svg>
-                  This report is generated using AI NLP analysis for career guidance. Review official job listings for complete criteria.
+                  This report uses keyword and skill matching for career guidance. It is an estimate, not a guarantee of shortlisting. Review official job listings for complete criteria.
                 </div>
               </section>
             )}
@@ -822,7 +822,7 @@ function App() {
         )}
       </main>
 
-      {/* 24/7 Floating AI Career Chatbot */}
+      {/* Floating career guide chatbot */}
       <CareerChatbot />
 
       <footer className="footer">
@@ -835,7 +835,7 @@ function App() {
           <div className="footer-developer">
             <span>Designed & Developed by</span>
             <a
-              href="https://github.com/Areej663"
+              href="https://github.com/Areej663/careerpilot-ai"
               target="_blank"
               rel="noopener noreferrer"
               className="developer-link"

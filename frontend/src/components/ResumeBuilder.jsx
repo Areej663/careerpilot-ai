@@ -1,85 +1,69 @@
 import { useState } from "react";
 
+// Clearly labelled SAMPLE content. Replace every field with your own details.
 const RESUME_VERSIONS = {
   v1: {
-    fullName: "Areej Fatima",
-    jobTitle: "Full-Stack AI Software Engineer",
-    email: "areejnaeem910@gmail.com",
-    phone: "+92 300 1234567",
-    location: "Remote / Pakistan",
-    github: "github.com/Areej663",
+    fullName: "Your Name (sample)",
+    jobTitle: "Aspiring Software Developer",
+    email: "your.email@example.com",
+    phone: "",
+    location: "Your City, Pakistan",
+    github: "github.com/your-username",
     summary:
-      "Proactive Full-Stack AI Software Engineer with expertise in building high-performance web applications using React, Python, FastAPI, and Natural Language Processing (NLP). Proven track record of architecting scalable SaaS platforms.",
-    skills: ["React", "Python", "FastAPI", "JavaScript", "SQL", "Docker", "NLP", "GitHub"],
+      "Sample summary: recent Computer Science graduate interested in web development and AI. Replace this with 2-3 honest lines about your skills, projects, and the role you are applying for.",
+    skills: ["JavaScript", "React", "Python", "HTML", "CSS", "Git"],
     experiences: [
       {
         id: "exp-1",
-        company: "CareerPilot AI",
-        role: "Lead Full-Stack AI Engineer",
-        period: "2026 - Present",
+        company: "Sample Project — replace with your project",
+        role: "Developer",
+        period: "2026",
         location: "Remote",
         bullets:
-          "Architected and deployed CareerPilot AI platform featuring real-time NLP skill matching and automated document suite.\nOptimized client-side PDF text extraction engine resulting in 0ms latency and 100% offline reliability.\nIntegrated responsive glassmorphism UI design system across 6 multi-tab career ecosystem modules.",
-      },
-      {
-        id: "exp-2",
-        company: "Tech Solutions Inc.",
-        role: "Software Developer",
-        period: "2024 - 2026",
-        location: "Hybrid",
-        bullets:
-          "Developed reusable React components and state management pipelines serving 10,000+ monthly active users.\nBuilt RESTful FastAPI microservices and database query optimization strategies.",
+          "Built a sample web application with React and explained the problem it solves.\nAdd only results you can verify and explain in an interview.",
       },
     ],
     education: [
       {
         id: "edu-1",
-        school: "University of Engineering & Technology",
-        degree: "BS Computer Science / Software Engineering",
+        school: "Your University",
+        degree: "BS Computer Science",
         year: "2022 - 2026",
       },
     ],
   },
   v2: {
-    fullName: "Areej Fatima",
-    jobTitle: "AI / ML Research Engineer",
-    email: "areejnaeem910@gmail.com",
-    phone: "+92 300 1234567",
-    location: "Remote / Pakistan",
-    github: "github.com/Areej663",
+    fullName: "Your Name (sample)",
+    jobTitle: "Aspiring AI Developer",
+    email: "your.email@example.com",
+    phone: "",
+    location: "Your City, Pakistan",
+    github: "github.com/your-username",
     summary:
-      "AI / ML Research Engineer specializing in Transformer architectures, Large Language Model (LLM) fine-tuning, retrieval-augmented generation (RAG), and PyTorch model deployment. Passionate about solving complex NLP tasks.",
-    skills: ["PyTorch", "Python", "Transformers", "RAG", "LangChain", "Vector DBs", "Scikit-Learn", "FastAPI"],
+      "Sample summary: Computer Science graduate learning Python and applied AI. Replace this with your real coursework, projects, and skills — do not claim experience you do not have.",
+    skills: ["Python", "JavaScript", "React", "SQL", "Git", "Problem Solving"],
     experiences: [
       {
         id: "exp-v2-1",
-        company: "CareerPilot AI Labs",
-        role: "AI Research Specialist",
-        period: "2025 - Present",
+        company: "Sample AI Project — replace with your project",
+        role: "Developer",
+        period: "2026",
         location: "Remote",
         bullets:
-          "Fine-tuned domain-specific LLM models achieving a 94% accuracy rate on resume keyword entity recognition.\nEngineered high-throughput RAG pipeline with Milvus vector search database and LangChain.\nPublished open-source benchmark evaluations for career prediction and skill matching models.",
-      },
-      {
-        id: "exp-v2-2",
-        company: "Data Core Analytics",
-        role: "Machine Learning Associate",
-        period: "2024 - 2025",
-        location: "Remote",
-        bullets:
-          "Trained XGBoost and Neural Network regression models for candidate-job placement scoring.\nImplemented ML model evaluation metrics (F1, Precision, Recall) and REST serving infrastructure.",
+          "Built a sample project that extracts skills from documents and compares them with a job description.\nDescribe your real approach, tools, and what you learned.",
       },
     ],
     education: [
       {
         id: "edu-1",
-        school: "University of Engineering & Technology",
-        degree: "BS Computer Science / Software Engineering",
+        school: "Your University",
+        degree: "BS Computer Science",
         year: "2022 - 2026",
       },
     ],
   },
 };
+
 
 function ResumeBuilder({ onShowToast }) {
   const [activeVersion, setActiveVersion] = useState("v1");
@@ -174,10 +158,10 @@ function ResumeBuilder({ onShowToast }) {
         (resumeData.jobTitle || "Software Engineer") +
         " with a strong foundation in " +
         (resumeData.skills.slice(0, 3).join(", ") || "modern software engineering") +
-        ". Proven expertise in architecting scalable applications, optimizing database performance, and delivering high-converting AI SaaS platforms.";
+        ". Interested in building useful, well-tested software and learning from real user feedback.";
       setResumeData((prev) => ({ ...prev, summary: optimized }));
       setIsOptimizingSummary(false);
-      onShowToast("Professional Summary optimized with AI!", "success");
+      onShowToast("Summary draft updated — edit it so it sounds like you.", "success");
     }, 900);
   };
 
@@ -189,16 +173,16 @@ function ResumeBuilder({ onShowToast }) {
         experiences: prev.experiences.map((exp) => {
           if (exp.id === expId) {
             const boosted =
-              "Architected and deployed production software modules using " +
-              (prev.skills.slice(0, 2).join(" and ") || "React and Python") +
-              ", increasing system efficiency by 38%.\nSpearheaded end-to-end feature development and reduced API response latency by 150ms.\nCollaborated in cross-functional agile teams to deliver clean, maintainable codebases on schedule.";
+              "Built and tested features using " +
+              (prev.skills.slice(0, 2).join(" and ") || "your main tools") +
+              ".\nDescribe the problem, your approach, and a result you can verify.\nAdd a metric only if you actually measured it.";
             return { ...exp, bullets: boosted };
           }
           return exp;
         }),
       }));
       setIsOptimizingBullets(false);
-      onShowToast("Experience bullet points boosted with AI metrics!", "success");
+      onShowToast("Bullet draft updated — add only metrics you can verify.", "success");
     }, 1000);
   };
 
@@ -213,11 +197,11 @@ function ResumeBuilder({ onShowToast }) {
     <div className="builder-container">
       <div className="builder-header">
         <div className="hero-badge small">
-          <span className="badge-sparkle">📄</span> AI RESUME ARCHITECT
+          <span className="badge-sparkle">📄</span> RESUME BUILDER — SAMPLE CONTENT INCLUDED
         </div>
-        <h2>AI Resume Builder</h2>
+        <h2>Resume Builder</h2>
         <p>
-          Build a high-converting, ATS-compliant resume with live score calculation, AI bullet point optimization, and instant PDF download.
+          Start from clearly labelled sample content, replace it with your own details, check the completeness meter, and print or save as PDF.
         </p>
       </div>
 
@@ -297,7 +281,7 @@ function ResumeBuilder({ onShowToast }) {
               onClick={handleOptimizeSummary}
               disabled={isOptimizingSummary}
             >
-              {isOptimizingSummary ? "Optimizing..." : "✨ Optimize Summary with AI"}
+              {isOptimizingSummary ? "Optimizing..." : "✨ Draft a Summary"}
             </button>
           </div>
 
@@ -414,7 +398,7 @@ function ResumeBuilder({ onShowToast }) {
                     onClick={() => handleBoostBullets(exp.id)}
                     disabled={isOptimizingBullets}
                   >
-                    ⚡ Boost Bullets with AI Metrics
+                    ⚡ Draft Bullet Points
                   </button>
                 </div>
                 <textarea
@@ -437,14 +421,14 @@ function ResumeBuilder({ onShowToast }) {
                 className={`tone-pill ${activeVersion === "v1" ? "active" : ""}`}
                 onClick={() => handleSwitchVersion("v1")}
               >
-                v1: Full-Stack AI
+                Sample: Software
               </button>
               <button
                 type="button"
                 className={`tone-pill ${activeVersion === "v2" ? "active" : ""}`}
                 onClick={() => handleSwitchVersion("v2")}
               >
-                v2: AI / ML Research
+                Sample: AI Learner
               </button>
             </div>
 
@@ -481,8 +465,8 @@ function ResumeBuilder({ onShowToast }) {
           {/* Live Real-Time ATS Score Bar */}
           <div className="ats-score-banner">
             <div className="ats-left">
-              <span>REAL-TIME ATS SCORE</span>
-              <strong>{atsScore}% ATS Strength</strong>
+              <span>RESUME COMPLETENESS (ESTIMATE)</span>
+              <strong>{atsScore}% Complete</strong>
             </div>
 
             <div className="ats-progress-track">
