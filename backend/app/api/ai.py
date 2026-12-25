@@ -10,6 +10,7 @@ fallback as AI output.
 
 from __future__ import annotations
 
+import logging
 import re
 import threading
 import time
@@ -28,6 +29,8 @@ from app.services.llm_service import (
 )
 
 router = APIRouter(prefix="/ai", tags=["ai"])
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Simple in-memory per-IP rate limiting (protects the free-tier quota).
@@ -129,14 +132,22 @@ def _run(system_prompt: str, user_prompt: str, fallback_text: str) -> dict:
     try:
         result = generate_text(system_prompt, user_prompt)
         return {"result": result.text, "source": "ai", "model": result.model}
-    except LLMNotConfigured:
+    except LLMNotConfigured as exc:
+        # Safe to log: message explains missing config, never contains the key.
+        logger.warning("LLM not configured, serving template fallback: %s", exc)
+        print(f"LLM not configured, serving template fallback: {exc}", flush=True)
         return {
             "result": fallback_text,
             "source": "fallback",
             "model": None,
             "fallback_reason": "ai_not_configured",
         }
-    except LLMError:
+    except LLMError as exc:
+        # Safe to log: message holds provider HTTP status + short detail
+        # snippet only. The API key travels in a header and is never logged;
+        # prompts/user content are not logged either.
+        logger.warning("LLM provider error, serving template fallback: %s", exc)
+        print(f"LLM provider error, serving template fallback: {exc}", flush=True)
         return {
             "result": fallback_text,
             "source": "fallback",
